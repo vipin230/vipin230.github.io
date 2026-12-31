@@ -204,6 +204,11 @@ $('step').onclick=()=>{for(let j=0;j<100;j++)tick();setPlaying(false);paint()};
 $('burst').onclick=()=>{halt=false;burstEnd=clock+1500;event('5× traffic burst started');setPlaying(true);paint()};
 $('reset').onclick=reset;
 $('stop').onclick=()=>{halt=!halt;burstEnd=0;event(halt?'Arrivals stopped':'Arrivals resumed');paint()};
+$('outage').onclick=()=>{
+ const pair=topics.flatMap(t=>t.subs.filter(s=>s.state===0).map(s=>[t,s]))[0];
+ if(pair){rotate(...pair,2);setPlaying(true)}else event('No healthy endpoints left');
+ paint();
+};
 $('incident').onclick=()=>{
  const options=topics.flatMap(t=>t.subs.filter(s=>!s.state).map(s=>[t,s]));
  if(options.length)rotate(...options[Math.floor(Math.random()*options.length)],1);

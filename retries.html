@@ -7,7 +7,7 @@
 <nav><a href="index.html#projects">Projects</a><a href="index.html#experience">Experience</a><a href="index.html#notes">Engineering notes</a><a href="index.html#contact">Contact</a></nav>
 <button id="theme" hidden aria-label="Switch color theme">◐</button></header>
 <main id="main"><article><a href="index.html#notes">← Back to portfolio</a><small>ENGINEERING / DESIGN NOTE</small><h1>Counting a retried event once</h1><p>Imagine a usage counter that receives the same event twice. How can the worker recover after a crash without adding the same units twice?</p>
-<h2>The failure window</h2><p>Suppose an account has used 17 units. A worker receives event A for 3 units, commits a new total of 20 and crashes before acknowledging the message. The broker redelivers A. A blind increment would report 23.</p>
+<div id="experiment"></div><h2>The failure window</h2><p>Suppose an account has used 17 units. A worker receives event A for 3 units, commits a new total of 20 and crashes before acknowledging the message. The broker redelivers A. A blind increment would report 23.</p>
 <h2>Keep the receipt with the change</h2><p>In this independent example, a receipt table has a unique key on the tenant and event ID. The producer reuses that ID on retries. The worker records the receipt and updates the total in one database transaction.</p>
 <pre><code>begin transaction
   insert receipt (tenant, event_id)

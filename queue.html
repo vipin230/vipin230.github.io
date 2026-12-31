@@ -17,7 +17,7 @@
 <section class="pipeline">
 <div class="bar"><h2>Message flow</h2><span id="state">Ready</span><button id="config">Configure</button></div>
 <div class="flow"><div class="head row"><span>Publisher</span><span>RabbitMQ</span><span>KEDA-style pool</span><span>Fan-out</span></div><div id="lanes"></div></div>
-<div class="bar tools"><button id="burst">↗ 5× burst · 15s</button><button id="stop">Stop arrivals</button><button id="incident">Slow a subscriber</button><button id="heal">Restore all</button></div>
+<div class="bar tools"><button id="burst">↗ 5× burst · 15s</button><button id="stop">Stop arrivals</button><button id="outage">Take endpoint offline</button><button id="incident">Slow a subscriber</button><button id="heal">Restore all</button></div>
 <div id="tip" role="status"></div></section>
 <section><div class="bar"><h2>Queue depth</h2><span>Last 60s</span><div id="key"></div></div>
 <svg id="graph" viewBox="0 0 690 155" role="img" aria-label="Waiting messages by priority, current values shown above"></svg>
