@@ -80,3 +80,7 @@ label,.qfield{font-size:12px;color:var(--muted);min-width:0}
 @media(max-width:1050px){.workspace{grid-template-columns:1fr}#topics{display:grid;grid-template-columns:1fr 1fr}}
 @media(max-width:710px){#metrics{grid-template-columns:repeat(3,1fr);gap:6px}.metric{padding:10px;font-size:12px}.value{font-size:21px}.flow{padding:12px 8px 2px}.row{gap:3%;grid-template-columns:1fr 1fr 1.24fr 1fr}.node{padding:7px 4px;font-size:10px}.node strong,.node:first-child strong{font-size:14px}.head{font-size:9px;letter-spacing:0;text-transform:none}.bar{padding:12px;gap:6px}.actions{gap:5px}button,select{padding:7px;font-size:12px}.primary{min-width:70px}#time{font-size:13px}.pods{gap:2px}.pods i{width:6px;height:6px}#topics{display:block}header a{font-size:12px;gap:5px}.node:not(:last-child):after{width:23%}#key{font-size:11px}#graph{padding:6px 0}.title{padding:16px 0}.qfield{gap:3px}dialog{padding:11px}}
 @media(prefers-reduced-motion:reduce){.running .active .dot{animation:none}}
+body{font-family:Inter,"Segoe UI",Arial,Lato,sans-serif}
+.guide{display:flex;gap:15px;align-items:center;padding:14px 16px;border:1px solid var(--border);border-radius:14px;background:var(--surface);margin-bottom:14px}
+.guide button{flex:none}
+@media(max-width:660px){.guide{display:grid;gap:8px}.guide button{justify-self:start}}

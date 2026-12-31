@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>When one subscriber fails | Vipin Yadav</title><meta name="description" content="How I worked on concurrent delivery in Chef 360 and what happens when one subscriber fails.">
+<link rel="canonical" href="https://vipin230.github.io/delivery.html"><meta property="og:title" content="When one subscriber fails | Vipin Yadav"><meta property="og:type" content="website"><meta property="og:description" content="How I worked on concurrent delivery in Chef 360 and what happens when one subscriber fails."><meta property="og:url" content="https://vipin230.github.io/delivery.html"><meta property="og:image" content="https://vipin230.github.io/assets/preview.png">
+<link rel="icon" href="assets/mark.svg"><link rel="stylesheet" href="assets/site.css?v=52b3ce57ea"><script type="application/ld+json">{"name": "Vipin Yadav", "url": "https://vipin230.github.io/", "jobTitle": "Senior Engineer I", "sameAs": ["https://github.com/vipin230", "https://www.linkedin.com/in/vipin-yadav-70651a216"], "@context": "https://schema.org", "@type": "Person"}</script><script defer src="assets/site.js?v=bfd2ac84f3"></script></head>
+<body><a class="skip" href="#main">Skip to content</a><header><a class="brand" href="index.html"><img width="32" height="32" alt="" src="assets/mark.svg">Vipin Yadav</a>
+<nav><a href="index.html#work">Work</a><a href="index.html#experience">Experience</a><a href="index.html#projects">Projects</a><a href="index.html#contact">Contact</a></nav>
+<button id="theme" hidden aria-label="Switch color theme">◐</button></header>
+<main id="main"><article><a href="index.html#work">← Back to portfolio</a><small>CHEF 360 / EVENT DELIVERY</small>
+<h1>When one subscriber fails</h1>
+<p>A single message can have several destinations. If two subscribers have already received it and a third is offline, sending the entire message again can repeat work at the healthy destinations.</p>
+<h2>My contribution</h2>
+<p>I built a RabbitMQ worker for Chef 360 with wildcard routing, concurrent delivery, retries and dead-letter handling. I also contributed to the Helm configuration for KEDA autoscaling on Kubernetes.</p>
+<h2>Why separate retries matter</h2>
+<p>Imagine a message with three destinations. A worker can record which calls succeeded and retry the outstanding call. If the last call keeps failing, the message can be parked in a dead-letter queue for later recovery.</p>
+<p>There’s a limit to what the sender can infer. If a subscriber completes its work and its response gets lost, the next attempt may repeat that work. A stable event ID lets the receiver check whether it already applied the change.</p>
+<h2>See the failure and recovery</h2>
+<p>The browser model uses synthetic messages. Run the guided example to see the backlog build, then watch failed deliveries recover. Its counts are illustrative and do not represent production traffic.</p>
+<p><a class="cta" href="queue.html">Open the simulator →</a></p>
+<p><a href="retries.html">Read about duplicate usage events →</a></p></article></main><footer id="contact"><div><small>CONTACT</small><h2>Get in touch</h2><a href="mailto:vyvipin@gmail.com">vyvipin@gmail.com</a></div><div class="links"><a href="https://www.linkedin.com/in/vipin-yadav-70651a216">LinkedIn ↗</a><a href="https://github.com/vipin230">GitHub ↗</a><a href="Vipin_Yadav_Resume.pdf">Résumé (PDF)</a></div></footer></body></html>

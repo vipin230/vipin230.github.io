@@ -11,6 +11,7 @@ const params = [
 ];
 let config=params.map(p=>p[1]), rates=defaults.map(r=>r.slice());
 let queues,topics,history,log,clock,burstEnd,halt,seq,tickID;
+let guided=false;
 let playing=false,prev=0,carry=0;
 const fmt=n=>n.toLocaleString('en-US');
 const stamp=t=>[Math.floor(t/6000),Math.floor(t/100)%60].map(n=>String(n).padStart(2,'0')).join(':');
@@ -30,7 +31,13 @@ function setPlaying(b){
  $('step').disabled=b;
  document.body.classList.toggle('running',b);
 }
+function endGuide(text){
+ guided=false;
+ $('guide').textContent='Run guided demo';
+ $('story').textContent=text;
+}
 function reset(){
+ if($('guide'))endGuide('Run a fresh example or use Start to experiment with your own settings.');
  clock=burstEnd=seq=tickID=0;halt=false;log=[];history=[];topics=[];
  [1,2,3,1].forEach(n=>addTopic(n));
  queues=rates.map(r=>({ready:[],head:0,active:[],delayed:[],dead:[],sent:0,done:0,received:0,expected:0,
@@ -98,6 +105,7 @@ function tick(){
   if(q.head>256 && q.head*2>q.ready.length){q.ready=q.ready.slice(q.head);q.head=0}
  });
  if(clock===burstEnd)event('Burst ended. Normal arrival rates restored.');
+ if(guided)advanceGuide();
  if(clock%100===0)sample();
  if(!halt && outstanding()>=20000){
   halt=true;setPlaying(false);event('Capacity limit reached. Arrivals stopped. Resume to drain.');
@@ -107,6 +115,26 @@ function sample(){
  history.push({t:clock/100,depth:queues.map(q=>q.ready.length-q.head),workers:queues.map(q=>q.scaled),
   sent:sum('sent'),done:sum('done'),dead:queues.reduce((n,q)=>n+q.dead.length,0),received:sum('received')});
  if(history.length>3601)history.shift();
+}
+// The guided run uses the same scheduler, retry rules and subscriber states as manual runs.
+function advanceGuide(){
+ if(clock===600){
+  halt=true;
+  $('story').textContent='60 messages published. One subscriber is offline. Other subscribers keep receiving messages.';
+ }else if(clock===1100){
+  $('story').textContent='Retries are running out. Failed messages move to dead letters so healthy work can continue.';
+ }else if(clock===1700){
+  const parked=queues.reduce((a,q)=>a+q.dead.length,0);
+  allSubs().forEach(retire);
+  event('Subscriber restored');
+  $('story').textContent=parked+' messages parked. The subscriber is back. Replaying only its missing deliveries…';
+ }else if(clock===2000){
+  requeue();
+ }else if(clock>2000 && !outstanding()){
+  setPlaying(false);
+  endGuide('Recovered · '+sum('done')+' of '+sum('sent')+' messages delivered. '+sum('received')+' of '+sum('expected')+' subscriber calls succeeded. Arrivals stopped.');
+  event('Guided run completed');
+ }
 }
 const states=['Healthy','Slow','Offline'];
 function rotate(t,s,value){
@@ -136,7 +164,7 @@ function graph(){
  for(let j=0;j<=4;j++){
   const y=10+j*29;
   svg+='<path stroke="var(--border)" d="M52 '+y+'H678"/><text x="44" y="'+(y+4)+'" text-anchor="end">'+(ceiling-j*ceiling/4)+'</text>';
-  svg+='<text x="'+(52+152*j)+'" y="148">'+(rows[0].t+j*15)+'s</text>';
+  svg+='<text x="'+(52+152*j)+'" text-anchor="'+(j===4?'end':'start')+'" y="148">'+(rows[0].t+j*15)+'s</text>';
  }
  names.forEach((n,i)=>{
   const points=rows.map((r,j)=>[52+j*626/60,126-r.depth[i]*116/ceiling].join(','));
@@ -195,9 +223,12 @@ function paint(){
  $('wait').textContent='Mean queue wait '+(sum('waits')/Math.max(1,sum('starts'))/100).toFixed(2)+'s';
  graph();
 }
-$('replay').onclick=()=>{
+function requeue(){
  for(const q of queues){for(const m of q.dead){m.attempt=0;m.at=clock;q.ready.push(m)}q.dead=[]}
- event('Requeued outstanding deliveries');paint();
+ event('Requeued outstanding deliveries');
+}
+$('replay').onclick=()=>{
+ requeue();setPlaying(true);paint();
 };
 $('play').onclick=()=>{setPlaying(!playing);paint()};
 $('step').onclick=()=>{for(let j=0;j<100;j++)tick();setPlaying(false);paint()};
@@ -211,7 +242,7 @@ $('outage').onclick=()=>{
 };
 $('incident').onclick=()=>{
  const options=topics.flatMap(t=>t.subs.filter(s=>!s.state).map(s=>[t,s]));
- if(options.length)rotate(...options[Math.floor(Math.random()*options.length)],1);
+ if(options.length){rotate(...options[Math.floor(Math.random()*options.length)],1);setPlaying(true);paint()}
  else{event('No healthy endpoints left');paint()}
 };
 $('heal').onclick=()=>{allSubs().forEach(retire);event('All endpoints restored for new calls');paint()};
@@ -244,6 +275,25 @@ $('export').onclick=()=>{
  const a=document.createElement('a');a.download='queue-history.csv';a.href=URL.createObjectURL(new Blob([rows.join('\n')],{type:'text/csv'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
 document.addEventListener('visibilitychange',()=>{if(document.hidden){setPlaying(false);paint()}});
+if($('guide')){
+ $('guide').onclick=()=>{
+  if(guided){
+   endGuide('Guided run stopped. Resume to continue manually or reset to start over.');
+   setPlaying(false);paint();return;
+  }
+  rates=defaults.map(r=>r.slice());config=params.map(p=>p[1]);reset();
+  guided=true;$('speed').value='2×';
+  rotate(topics[1],topics[1].subs[0],2);
+  $('guide').textContent='Stop demo';
+  $('story').textContent='Subscriber T2 / S1 is offline. Watch the retry count grow as messages arrive.';
+  setPlaying(true);paint();
+ };
+ document.addEventListener('click',e=>{
+  const btn=e.target.closest('button');
+  if(guided && btn && !['guide','theme','export','play','step'].includes(btn.id))
+   endGuide('Manual mode. Your changes now control the simulation.');
+ },true);
+}
 let lastPaint=0;
 function frame(now){
  if(playing){

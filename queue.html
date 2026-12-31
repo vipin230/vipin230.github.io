@@ -4,14 +4,16 @@
 <title>RabbitMQ delivery simulator | Vipin Yadav</title>
 <meta name="description" content="Explore queue pressure, KEDA-style scaling, slow subscribers, retries and dead-letter recovery in a local interactive simulation.">
 <link rel="canonical" href="https://vipin230.github.io/queue.html">
-<link rel="icon" href="assets/mark.svg"><link rel="stylesheet" href="assets/lab.css">
-<script src="assets/site.js" defer></script><script src="assets/lab.js" defer></script></head>
+<link rel="icon" href="assets/mark.svg"><link rel="stylesheet" href="assets/lab.css?v=eee8bb03ba">
+<script src="assets/site.js?v=bfd2ac84f3" defer></script><script src="assets/lab.js?v=3ea2d95cb5" defer></script></head>
 <body>
-<header><a href="index.html#notes"><img alt="" width="30" src="assets/mark.svg">Vipin Yadav <span>/</span> Back to work</a><button id="theme" hidden>◐</button></header>
+<header><a href="delivery.html"><img alt="" width="30" src="assets/mark.svg">Vipin Yadav <span>/</span> Delivery case study</a><button id="theme" hidden>◐</button></header>
 <main>
 <div class="title"><div><small>INTERACTIVE LAB &nbsp; / &nbsp; DISTRIBUTED SYSTEMS</small><h1>Message delivery simulator</h1></div>
 <div class="actions"><span id="time">00:00</span><select aria-label="Simulation speed" id="speed"><option>0.25×</option><option>0.5×</option><option selected>1×</option><option>2×</option><option>5×</option><option>10×</option><option>20×</option></select><button class="primary" id="play">▶ Start</button><button id="step">+1s</button><button id="reset">Reset</button></div></div>
-<p style="max-width:92ch;line-height:1.6">I built a concurrent delivery worker for Chef 360. This independent simulation shows why retries matter. Select <strong>Take endpoint offline</strong> to start. Once dead letters appear, choose <strong>Restore all</strong> and then <strong>Replay</strong>. Only failed deliveries are retried.</p>
+<div class="guide"><button id="guide" class="primary">Run guided demo</button>
+<span id="story" role="status">Start a fresh run to see one subscriber fail and recover in about 10 seconds. All data is simulated.</span></div>
+<noscript>JavaScript is required for the simulator. <a href="delivery.html">Read the failure walkthrough</a>.</noscript>
 <div id="metrics"></div>
 <div class="workspace">
 <div>
@@ -27,7 +29,7 @@
 </div>
 <aside>
 <section><div class="bar"><h2>Subscribers</h2><button id="add">+ Topic</button></div>
-<p>Click an endpoint to cycle through healthy, slow and offline. Counts show successful deliveries.</p>
+<p>Select an endpoint to cycle through healthy, slow and offline. Counts show successful deliveries.</p>
 <div id="topics"></div></section>
 <section><div class="bar"><h2>Dead letters</h2><button id="replay">Replay</button></div>
 <p id="dead"></p><div id="dlq"></div></section>
@@ -35,7 +37,7 @@
 <details><summary>How the model works</summary>
 <p>Each priority has a separate FIFO queue and worker pool. Priority determines routing, not preemption. Each message picks a topic round-robin and snapshots its subscribers on arrival. One worker handles one message, calling endpoints in parallel batches. A batch waits for its slowest call. Status changes affect calls started after the change. Removed subscribers finish existing messages as healthy.</p>
 <p>On each poll the desired worker count is the greater of the minimum and waiting messages divided by target depth, rounded up and capped at the maximum. Only idle workers retire after a sustained scale-down delay. This is a simplified teaching model, not a Kubernetes controller or a real RabbitMQ connection. It omits pod startup, network jitter and resource contention.</p>
-<p>Offline calls fail after the base processing time. Only failed endpoints retry, with 1, 2, 4… second backoff. Exhausted messages move to the dead-letter queue. Replay resets the retry allowance for outstanding endpoints only. Delivered counts completed messages. Endpoint counts measure individual calls. Wait time includes retries. The model pauses at 20,000 outstanding messages. Stop arrivals and resume to drain.</p>
+<p>Offline calls fail after the base processing time. Only failed deliveries retry, with 1, 2, 4… second backoff. Exhausted messages move to the dead-letter queue. Replay resets the retry allowance for outstanding endpoints only. Delivered counts completed messages. Endpoint counts measure individual calls. Wait time includes retries. The model pauses near 20,000 outstanding messages. Stop arrivals and resume to drain.</p>
 <p>Try a burst, then take an endpoint offline. Restore it, replay dead letters and stop arrivals. Confirm that all published messages eventually reach delivered. The simulation runs locally and pauses when the tab is hidden.</p>
 <a href="retries.html">Read about duplicate delivery →</a></details>
 </main>
