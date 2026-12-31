@@ -305,3 +305,10 @@ function frame(now){
  requestAnimationFrame(frame);
 }
 reset();requestAnimationFrame(frame);
+
+if ($('simulator')) {
+ $('simulator').removeAttribute('inert');
+ $('simulator').setAttribute('aria-busy','false');
+ $('guide').disabled=false;
+ $('loading').hidden=true;
+}

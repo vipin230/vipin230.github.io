@@ -5,15 +5,23 @@
 <meta name="description" content="Explore queue pressure, KEDA-style scaling, slow subscribers, retries and dead-letter recovery in a local interactive simulation.">
 <link rel="canonical" href="https://vipin230.github.io/queue.html">
 <link rel="icon" href="assets/mark.svg"><link rel="stylesheet" href="assets/lab.css?v=eee8bb03ba">
-<script src="assets/site.js?v=bfd2ac84f3" defer></script><script src="assets/lab.js?v=3ea2d95cb5" defer></script></head>
+<script src="assets/site.js?v=bfd2ac84f3" defer></script><script src="assets/lab.js?v=d87e74f6d7" defer></script></head>
 <body>
 <header><a href="delivery.html"><img alt="" width="30" src="assets/mark.svg">Vipin Yadav <span>/</span> Delivery case study</a><button id="theme" hidden>◐</button></header>
-<main>
+<noscript>JavaScript is required. <a href="delivery.html">Read the failure walkthrough</a>.</noscript>
+<p id="loading" role="status">Loading simulator… <a href="delivery.html">Read the case study</a></p>
+<script>
+setTimeout(() => {
+ const status = document.getElementById('loading');
+ if (!status.hidden) status.firstChild.textContent = 'Still loading. Check your connection and reload, or ';
+}, 12000);
+</script>
+<main inert aria-busy="true" id="simulator">
 <div class="title"><div><small>INTERACTIVE LAB &nbsp; / &nbsp; DISTRIBUTED SYSTEMS</small><h1>Message delivery simulator</h1></div>
 <div class="actions"><span id="time">00:00</span><select aria-label="Simulation speed" id="speed"><option>0.25×</option><option>0.5×</option><option selected>1×</option><option>2×</option><option>5×</option><option>10×</option><option>20×</option></select><button class="primary" id="play">▶ Start</button><button id="step">+1s</button><button id="reset">Reset</button></div></div>
-<div class="guide"><button id="guide" class="primary">Run guided demo</button>
+<div class="guide"><button id="guide" disabled class="primary">Run guided demo</button>
 <span id="story" role="status">Start a fresh run to see one subscriber fail and recover in about 10 seconds. All data is simulated.</span></div>
-<noscript>JavaScript is required for the simulator. <a href="delivery.html">Read the failure walkthrough</a>.</noscript>
+
 <div id="metrics"></div>
 <div class="workspace">
 <div>
