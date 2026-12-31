@@ -1,20 +1,46 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>When do more workers help? | Vipin Yadav</title><meta name="description" content="A simplified queue model with a fixed arrival rate and identical workers. The numbers are illustrative, not production benchmarks.">
-<link rel="canonical" href="https://vipin230.github.io/queue.html"><meta property="og:title" content="When do more workers help? | Vipin Yadav"><meta property="og:type" content="website"><meta property="og:description" content="A simplified queue model with a fixed arrival rate and identical workers. The numbers are illustrative, not production benchmarks."><meta property="og:url" content="https://vipin230.github.io/queue.html"><meta property="og:image" content="https://vipin230.github.io/assets/preview.png">
-<link rel="icon" href="assets/mark.svg"><link rel="stylesheet" href="assets/site.css"><script type="application/ld+json">{"name": "Vipin Yadav", "url": "https://vipin230.github.io/", "jobTitle": "Senior Engineer I", "sameAs": ["https://github.com/vipin230", "https://www.linkedin.com/in/vipin-yadav-70651a216"], "@context": "https://schema.org", "@type": "Person"}</script><script defer src="assets/site.js"></script></head>
-<body><a class="skip" href="#main">Skip to content</a><header><a class="brand" href="index.html"><img width="32" height="32" alt="" src="assets/mark.svg">Vipin Yadav</a>
-<nav><a href="index.html#projects">Projects</a><a href="index.html#experience">Experience</a><a href="index.html#notes">Engineering notes</a><a href="index.html#contact">Contact</a></nav>
-<button id="theme" hidden aria-label="Switch color theme">◐</button></header>
-<main id="main"><article><a href="index.html#notes">← Back to portfolio</a><small>ENGINEERING / INTERACTIVE LAB</small><h1>When do more workers help?</h1><p>A simplified queue model with a fixed arrival rate and identical workers. The numbers are illustrative, not production benchmarks.</p>
-<div class="sample"><noscript>Enable JavaScript to change the inputs.</noscript>
-<label>Incoming jobs per second <output id="aVal">120</output><input id="a" type="range" min="0" max="300" value="120" step="10"></label>
-<label>Workers <output id="wVal">4</output><input id="w" type="range" min="1" max="20" value="4"></label>
-<label>Jobs per worker per second <output id="sVal">20</output><input id="s" type="range" min="1" max="50" value="20"></label>
-<div>Capacity / second <b id="capacity">80</b></div><div>Backlog after 60 seconds <b id="backlog">3,000</b></div>
-<svg viewBox="0 0 300 84" aria-label="Backlog over one minute, vertical axis scales to peak backlog" role="img"><path d="M5 4V76H295" stroke="currentColor" fill="none"/><polyline id="curve" points="5,62 295,6" stroke="var(--blue)" stroke-width="3" fill="none"/></svg>
-<p aria-live="polite" id="status"></p><button id="reset">Reset inputs</button></div>
-<h2>Try six workers, then seven</h2><p>Start with 600 queued jobs. At 120 arrivals per second, six workers handling 20 each can keep up but leave the starting backlog untouched. A seventh worker drains 20 extra jobs per second, clearing the backlog in 30 seconds.</p>
-<p>Each second, the next backlog is the larger of zero and the previous backlog plus arrivals minus worker capacity. The chart rescales vertically to the highest backlog in that run.</p>
-<h2>What changes in production?</h2><p>Workers may compete for a database connection pool or hit an API limit. Compare throughput, queue age and downstream latency before adding replicas. If the database is already saturated, extra workers may spend most of their time waiting.</p><a href="retries.html">Next: handling retries →</a></article></main>
-<footer id="contact"><div><small>CONTACT</small><h2>Get in touch</h2><a href="mailto:vyvipin@gmail.com">vyvipin@gmail.com</a></div><div class="links"><a href="https://www.linkedin.com/in/vipin-yadav-70651a216">LinkedIn ↗</a><a href="https://github.com/vipin230">GitHub ↗</a><a href="Vipin_Yadav_Resume.pdf">Résumé (PDF)</a><a href="resume.md">Markdown</a></div></footer></body></html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RabbitMQ delivery simulator | Vipin Yadav</title>
+<meta name="description" content="Explore queue pressure, KEDA-style scaling, slow subscribers, retries and dead-letter recovery in a local interactive simulation.">
+<link rel="canonical" href="https://vipin230.github.io/queue.html">
+<link rel="icon" href="assets/mark.svg"><link rel="stylesheet" href="assets/lab.css">
+<script src="assets/site.js" defer></script><script src="assets/lab.js" defer></script></head>
+<body>
+<header><a href="index.html#notes"><img alt="" width="30" src="assets/mark.svg">Vipin Yadav <span>/</span> Engineering notes</a><button id="theme" hidden>◐</button></header>
+<main>
+<div class="title"><div><small>INTERACTIVE LAB &nbsp; / &nbsp; DISTRIBUTED SYSTEMS</small><h1>Message delivery simulator</h1></div>
+<div class="actions"><span id="time">00:00</span><select aria-label="Simulation speed" id="speed"><option>0.25×</option><option>0.5×</option><option selected>1×</option><option>2×</option><option>5×</option><option>10×</option><option>20×</option></select><button class="primary" id="play">▶ Start</button><button id="step">+1s</button><button id="reset">Reset</button></div></div>
+<div id="metrics"></div>
+<div class="workspace">
+<div>
+<section class="pipeline">
+<div class="bar"><h2>Message flow</h2><span id="state">Ready</span><button id="config">Configure</button></div>
+<div class="flow"><div class="head row"><span>Publisher</span><span>RabbitMQ</span><span>KEDA-style pool</span><span>Fan-out</span></div><div id="lanes"></div></div>
+<div class="bar tools"><button id="burst">↗ 5× burst · 15s</button><button id="stop">Stop arrivals</button><button id="incident">Slow a subscriber</button><button id="heal">Restore all</button></div>
+<div id="tip" role="status"></div></section>
+<section><div class="bar"><h2>Queue depth</h2><span>Last 60s</span><div id="key"></div></div>
+<svg id="graph" viewBox="0 0 690 155" role="img" aria-label="Waiting messages by priority, current values shown above"></svg>
+<div class="bar bottom"><span id="through"></span><span id="wait"></span></div></section>
+<section><div class="bar"><h2>Event history</h2><button id="export">Export CSV</button></div><div id="events"></div></section>
+</div>
+<aside>
+<section><div class="bar"><h2>Subscribers</h2><button id="add">+ Topic</button></div>
+<p>Click an endpoint to cycle through healthy, slow and offline. Counts show successful deliveries.</p>
+<div id="topics"></div></section>
+<section><div class="bar"><h2>Dead letters</h2><button id="replay">Replay</button></div>
+<p id="dead"></p><div id="dlq"></div></section>
+</aside></div>
+<details><summary>How the model works</summary>
+<p>Each priority has a separate FIFO queue and worker pool. Priority determines routing, not preemption. Each message picks a topic round-robin and snapshots its subscribers on arrival. One worker handles one message, calling endpoints in parallel batches. A batch waits for its slowest call. Status changes affect calls started after the change. Removed subscribers finish existing messages as healthy.</p>
+<p>On each poll the desired worker count is the greater of the minimum and waiting messages divided by target depth, rounded up and capped at the maximum. Only idle workers retire after a sustained scale-down delay. This is a simplified teaching model, not a Kubernetes controller or a real RabbitMQ connection. It omits pod startup, network jitter and resource contention.</p>
+<p>Offline calls fail after the base processing time. Only failed endpoints retry, with 1, 2, 4… second backoff. Exhausted messages move to the dead-letter queue. Replay resets the retry allowance for outstanding endpoints only. Delivered counts completed messages. Endpoint counts measure individual calls. Wait time includes retries. The model pauses at 20,000 outstanding messages. Stop arrivals and resume to drain.</p>
+<p>Try a burst, then take an endpoint offline. Restore it, replay dead letters and stop arrivals. Confirm that all published messages eventually reach delivered. The simulation runs locally and pauses when the tab is hidden.</p>
+<a href="retries.html">Read about duplicate delivery →</a></details>
+</main>
+<dialog id="settings"><form id="form"><div class="bar"><h2>Simulation settings</h2><button type="button" id="close">Close</button></div>
+<p>Change settings mid-run. Existing calls keep their original duration.</p>
+<div id="fields"></div><h3>Worker pools</h3><p>Rate is messages per second. Target is waiting messages per worker. Set minimum to 0 to scale to zero.</p>
+<div id="qfields"></div><p id="error" role="alert"></p>
+<div class="actions"><button type="button" id="defaults">Load defaults</button><button type="submit" class="primary">Apply settings</button></div></form></dialog>
+</body></html>

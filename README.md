@@ -10,10 +10,10 @@ Open index.html directly or run `python3 -m http.server 8080` from this folder a
 
 - Edit index.html for the profile, employment history and links.
 - quality.html explains the personal project. The example in the homepage illustration uses invented values.
-- queue.html and retries.html are independent educational examples. Queue calculations live in assets/site.js.
+- queue.html and retries.html are independent educational examples. Queue calculations live in assets/lab.js. The browser models independent worker pools, subscriber failures, delayed retries and dead-letter replay without connecting to a broker.
 - Keep Vipin_Yadav_Resume.pdf and resume.md synchronized. Both are public and include contact details.
 - assets/site.css contains responsive layout and theme tokens. Update assets/preview.png if the homepage changes.
-- Run `python3 .github/check.py` and `node --check assets/site.js` before publishing. The workflow checks local references and JavaScript syntax. Verify external profile links separately.
+- Run `python3 .github/check.py` , `node --check assets/site.js` and `node --check assets/lab.js` before publishing. The workflow checks local references and JavaScript syntax. Verify external profile links separately.
 
 ## Publish
 

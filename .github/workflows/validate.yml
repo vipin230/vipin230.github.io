@@ -11,3 +11,4 @@ jobs:
           persist-credentials: false
       - run: python3 .github/check.py
       - run: node --check assets/site.js
+      - run: node --check assets/lab.js
