@@ -7,10 +7,11 @@
 <link rel="icon" href="assets/mark.svg"><link rel="stylesheet" href="assets/lab.css">
 <script src="assets/site.js" defer></script><script src="assets/lab.js" defer></script></head>
 <body>
-<header><a href="index.html#notes"><img alt="" width="30" src="assets/mark.svg">Vipin Yadav <span>/</span> Engineering notes</a><button id="theme" hidden>◐</button></header>
+<header><a href="index.html#notes"><img alt="" width="30" src="assets/mark.svg">Vipin Yadav <span>/</span> Back to work</a><button id="theme" hidden>◐</button></header>
 <main>
 <div class="title"><div><small>INTERACTIVE LAB &nbsp; / &nbsp; DISTRIBUTED SYSTEMS</small><h1>Message delivery simulator</h1></div>
 <div class="actions"><span id="time">00:00</span><select aria-label="Simulation speed" id="speed"><option>0.25×</option><option>0.5×</option><option selected>1×</option><option>2×</option><option>5×</option><option>10×</option><option>20×</option></select><button class="primary" id="play">▶ Start</button><button id="step">+1s</button><button id="reset">Reset</button></div></div>
+<p style="max-width:92ch;line-height:1.6">I built a concurrent delivery worker for Chef 360. This independent simulation shows why retries matter. Select <strong>Take endpoint offline</strong> to start. Once dead letters appear, choose <strong>Restore all</strong> and then <strong>Replay</strong>. Only failed deliveries are retried.</p>
 <div id="metrics"></div>
 <div class="workspace">
 <div>
