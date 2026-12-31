@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>When do more workers help? | Vipin Yadav</title><meta name="description" content="A simplified queue model with a fixed arrival rate and identical workers. The numbers are illustrative, not production benchmarks.">
+<link rel="canonical" href="https://vipin230.github.io/queue.html"><meta property="og:title" content="When do more workers help? | Vipin Yadav"><meta property="og:type" content="website"><meta property="og:description" content="A simplified queue model with a fixed arrival rate and identical workers. The numbers are illustrative, not production benchmarks."><meta property="og:url" content="https://vipin230.github.io/queue.html"><meta property="og:image" content="https://vipin230.github.io/assets/preview.png">
+<link rel="icon" href="assets/mark.svg"><link rel="stylesheet" href="assets/site.css"><script type="application/ld+json">{"name": "Vipin Yadav", "url": "https://vipin230.github.io/", "jobTitle": "Senior Engineer I", "sameAs": ["https://github.com/vipin230", "https://www.linkedin.com/in/vipin-yadav-70651a216"], "@context": "https://schema.org", "@type": "Person"}</script><script defer src="assets/site.js"></script></head>
+<body><a class="skip" href="#main">Skip to content</a><header><a class="brand" href="index.html"><img width="32" height="32" alt="" src="assets/mark.svg">Vipin Yadav</a>
+<nav><a href="index.html#projects">Projects</a><a href="index.html#experience">Experience</a><a href="index.html#notes">Engineering notes</a><a href="index.html#contact">Contact</a></nav>
+<button id="theme" hidden aria-label="Switch color theme">◐</button></header>
+<main id="main"><article><a href="index.html#notes">← Back to portfolio</a><small>ENGINEERING / INTERACTIVE LAB</small><h1>When do more workers help?</h1><p>A simplified queue model with a fixed arrival rate and identical workers. The numbers are illustrative, not production benchmarks.</p>
+<div class="sample"><noscript>Enable JavaScript to change the inputs.</noscript>
+<label>Incoming jobs per second <output id="aVal">120</output><input id="a" type="range" min="0" max="300" value="120" step="10"></label>
+<label>Workers <output id="wVal">4</output><input id="w" type="range" min="1" max="20" value="4"></label>
+<label>Jobs per worker per second <output id="sVal">20</output><input id="s" type="range" min="1" max="50" value="20"></label>
+<div>Capacity / second <b id="capacity">80</b></div><div>Backlog after 60 seconds <b id="backlog">3,000</b></div>
+<svg viewBox="0 0 300 84" aria-label="Backlog over one minute, vertical axis scales to peak backlog" role="img"><path d="M5 4V76H295" stroke="currentColor" fill="none"/><polyline id="curve" points="5,62 295,6" stroke="var(--blue)" stroke-width="3" fill="none"/></svg>
+<p aria-live="polite" id="status"></p><button id="reset">Reset inputs</button></div>
+<h2>Try six workers, then seven</h2><p>Start with 600 queued jobs. At 120 arrivals per second, six workers handling 20 each can keep up but leave the starting backlog untouched. A seventh worker drains 20 extra jobs per second, clearing the backlog in 30 seconds.</p>
+<p>Each second, the next backlog is the larger of zero and the previous backlog plus arrivals minus worker capacity. The chart rescales vertically to the highest backlog in that run.</p>
+<h2>What changes in production?</h2><p>Workers may compete for a database connection pool or hit an API limit. Compare throughput, queue age and downstream latency before adding replicas. If the database is already saturated, extra workers may spend most of their time waiting.</p><a href="retries.html">Next: handling retries →</a></article></main>
+<footer id="contact"><div><small>CONTACT</small><h2>Get in touch</h2><a href="mailto:vyvipin@gmail.com">vyvipin@gmail.com</a></div><div class="links"><a href="https://www.linkedin.com/in/vipin-yadav-70651a216">LinkedIn ↗</a><a href="https://github.com/vipin230">GitHub ↗</a><a href="Vipin_Yadav_Resume.pdf">Résumé (PDF)</a><a href="resume.md">Markdown</a></div></footer></body></html>
